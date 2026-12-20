@@ -1,0 +1,58 @@
+name: Deploy documentation
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    types:
+      - closed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  validate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Validate example configuration
+        env:
+          CONFIG: config/trivy.example.yaml
+          GITHUB_OUTPUT: ${{ runner.temp }}/discover-output
+        run: |
+          python .github/scripts/discover-projects.py
+          cat "$GITHUB_OUTPUT"
+      - run: python -m compileall -q .github/scripts
+
+  bump-version-tag:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.event.head_commit != null
+    permissions:
+      contents: write
+    uses: ssongin/gha-commit/.github/workflows/bump-version-tag.yml@master
+
+  publish-tagged-docs:
+    needs: bump-version-tag
+    if: needs.bump-version-tag.outputs.tag != ''
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ssongin/gha-docs/.github/workflows/publish-docs.yml@master
+    with:
+      pages_url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      version: ${{ needs.bump-version-tag.outputs.tag }}
+
+  publish-docs:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: ssongin/gha-docs/.github/workflows/publish-docs.yml@master
+    with:
+      pages_url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      version: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'master' }}
+      version_aliases: ${{ startsWith(github.ref, 'refs/tags/v') && '' || 'latest' }}

@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node-terminal",
+      "name": "Build documentation",
+      "request": "launch",
+      "command": "python -m mkdocs build",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "node-terminal",
+      "name": "Run documentation locally",
+      "request": "launch",
+      "command": "python -m mkdocs serve",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "node-terminal",
+      "name": "Run documentation locally (live reload)",
+      "request": "launch",
+      "command": "python -m mkdocs serve --dirtyreload",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "node-terminal",
+      "name": "Install requirements",
+      "request": "launch", 
+      "command": "python -m pip install -r docs/requirements.txt",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
