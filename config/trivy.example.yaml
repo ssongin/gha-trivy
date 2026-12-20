@@ -1,0 +1,7 @@
+projects:
+  - name: repository
+    id: repository
+    path: .
+    scan_filesystem: true
+    generate_sbom: false
+    images: []

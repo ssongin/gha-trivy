@@ -1,0 +1,47 @@
+site_name: gha-trivy
+site_description: Reusable GitHub Actions for Trivy filesystem and container image security scanning.
+site_url: !ENV [DOCS_PAGES_URL, https://ssongin.github.io/gha-trivy/]
+repo_url: https://github.com/ssongin/gha-trivy
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+  - mike:
+      alias_type: redirect
+      version_selector: true
+
+extra:
+  version:
+    provider: mike
+    default: latest
+
+nav:
+  - Home: index.md
+  - gha-trivy:
+      - Description: description.md
+      - Usage: usage.md
+      - Local run: local-run.md
+      - Versioning: versioning.md
